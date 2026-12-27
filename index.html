@@ -1816,6 +1816,29 @@ html[data-theme="dark"] .aw-rail i { background: #141518; border-color: #7aa5ff;
 }
 @media print { .aw-timeline::before, .aw-rail { display: none; } .aw-year { grid-template-columns: 70px 1fr; } }
 
+/* sub-headings inside a section (Short Training, Thesis) */
+.sub-label { display: flex; align-items: center; gap: 14px; margin: 38px auto 20px; }
+.sub-label::before, .sub-label::after { content: ""; flex: 1; height: 1px; background: var(--off3); }
+.sub-label span { font: 600 11.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+
+/* thesis cards under Academic Degrees */
+.th-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 960px; margin: 0 auto; }
+.th-card {
+  --tc: #2563eb; --tt: #eff4ff;
+  display: flex; flex-direction: column; padding: 22px 22px 20px;
+  background: #ffffff; border: 1px solid #e3e8ef; border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.th-bsc { --tc: #0f766e; --tt: #ecfdf9; }
+.th-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.th-deg { font: 700 11px/1 var(--mono); color: var(--tc); background: var(--tt); padding: 6px 10px; border-radius: 999px; }
+.th-title { margin: 0 0 10px; font: 600 16px/1.45 var(--display); font-variant-numeric: lining-nums; color: var(--ink); }
+.th-inst { font: 500 13px/1.5 var(--display-sans); color: var(--ink2); margin-bottom: 14px; }
+.th-fund { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--off3); font: 400 12.5px/1.6 var(--display-sans); color: var(--ink3); }
+.th-fund b { font-weight: 700; color: var(--ink2); margin-right: 4px; }
+html[data-theme="dark"] .th-card { --tc: #8fb3ff; --tt: rgba(122,165,255,.13); background: #1c1e23; border-color: #30333b; box-shadow: none; }
+html[data-theme="dark"] .th-bsc { --tc: #2dd4bf; --tt: rgba(45,212,191,.12); }
+@media (max-width: 720px) { .th-grid { grid-template-columns: 1fr; gap: 16px; } }
+
 /* floating section scroller (bottom-right) */
 .sec-nav {
   position: fixed; right: 22px; bottom: 22px; z-index: 180;
@@ -2219,6 +2242,28 @@ html[data-theme="dark"] .bio-facts { background: #1c1e23; border-color: #30333b;
           </div>
         </div>
       </div>
+
+      <!-- Short training -->
+      <div class="sub-label reveal" style="max-width:860px"><span>Short Training</span></div>
+      <div class="exp-timeline reveal" style="max-width:860px;margin:0 auto">
+        <div class="exp-item">
+          <div class="exp-dot current"></div>
+          <div class="exp-card">
+            <div class="exp-header">
+              <div class="exp-role">TEM Training (Transmission Electron Microscopy)</div>
+              <span class="exp-period">01 Dec 2026 – Ongoing</span>
+            </div>
+            <div class="exp-org">Atomic Energy Centre, Dhaka · Bangladesh Atomic Energy Commission (BAEC)</div>
+            <div class="exp-dept-line">Shahbag, Dhaka, Bangladesh</div>
+            <div class="exp-desc">
+              <ul style="padding-left:18px;margin-top:8px;line-height:1.75">
+                <li style="margin-bottom:8px"><strong>Sample preparation:</strong> dispersed powder samples in acetone by ultrasonication, then drop-cast the suspension onto carbon-coated copper grids and dried them before TEM observation.</li>
+                <li><strong>TEM operation and characterization:</strong> analyzed different powder samples using bright-field imaging, HRTEM, SAED, and STEM-EDX.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2263,6 +2308,23 @@ html[data-theme="dark"] .bio-facts { background: #1c1e23; border-color: #30333b;
             <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);margin-top:10px">GPA: 5.00 / 5.00</div>
           </div>
         </div>
+      </div>
+
+      <!-- Theses, shown separately from the degrees -->
+      <div class="sub-label reveal" style="max-width:960px"><span>Thesis</span></div>
+      <div class="th-grid reveal">
+        <article class="th-card th-msc">
+          <div class="th-top"><span class="th-deg">M.Sc. Thesis</span><span class="sir-proj-status status-active">ONGOING</span></div>
+          <h3 class="th-title">Exploring the Effects of Sb on the Corrosion Behaviour and Mechanical Properties of <span style="white-space:nowrap">Mg-10Gd-<em>x</em>Sb</span> (<em>x</em> = 0, 0.1, 0.3, 0.5, 1.0 wt%) Alloys</h3>
+          <div class="th-inst">Department of Materials and Metallurgical Engineering, BUET</div>
+          <div class="th-fund"><b>Funding</b> Committee for Advanced Studies and Research (CASR), BUET</div>
+        </article>
+        <article class="th-card th-bsc">
+          <div class="th-top"><span class="th-deg">B.Sc. Thesis</span><span class="sir-proj-status status-completed">COMPLETED</span></div>
+          <h3 class="th-title">Synthesis and Characterization of Dysprosium Doped Lithium Strontium Borate for Dosimetry Application</h3>
+          <div class="th-inst">Department of Nuclear Science and Engineering, MIST</div>
+          <div class="th-fund"><b>Funding</b> Special Research Grant, Ministry of Science and Technology, Government of the People's Republic of Bangladesh · 2023–2024</div>
+        </article>
       </div>
     </div>
   </section>
