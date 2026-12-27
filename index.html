@@ -1842,18 +1842,18 @@ html[data-theme="dark"] .th-bsc { --tc: #2dd4bf; --tt: rgba(45,212,191,.12); }
 /* TEM training card: opens tem-training.html, shows images on hover */
 #tem-training { scroll-margin-top: 90px; }
 .tem-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 22px; align-items: center; cursor: pointer; }
-.tem-open { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 0; font: 700 13.5px/1.3 var(--display-sans); color: var(--blue); text-decoration: none; }
-.tem-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
-.tem-open:focus-visible { outline: none; }
-.tem-open:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 3px; }
-.tem-open span { transition: transform .2s ease; }
-.tem-card:hover .tem-open span { transform: translateX(4px); }
+.tem-open { position: absolute; inset: 0; z-index: 2; border-radius: var(--radius); }
+.tem-open:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.tem-go { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: #2563eb; box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 8px 18px -6px rgba(10,20,50,.6); transition: transform .25s ease, background .25s ease; }
+.tem-go svg { width: 21px; height: 21px; transition: transform .25s ease; }
+.tem-card:hover .tem-go { background: #1d4ed8; transform: scale(1.08); }
+.tem-card:hover .tem-go svg { transform: translateX(3px); }
 .tem-view { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 12px; border: 1px solid var(--off3); background: var(--off2); }
 .tem-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
 .tem-view img.on { opacity: 1; }
 .tem-cap { position: absolute; left: 8px; top: 8px; padding: 6px 9px; border-radius: 7px; font: 600 11.5px/1 var(--display-sans); color: #fff; background: rgba(10,12,18,.82); }
 @media (max-width: 700px) { .tem-card { grid-template-columns: 1fr; } .tem-view { order: -1; aspect-ratio: 16 / 11; } }
-@media (prefers-reduced-motion: reduce) { .tem-view img { transition: none; } .tem-open span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tem-view img, .tem-go, .tem-go svg { transition: none; } }
 
 /* floating section scroller (bottom-right) */
 .sec-nav {
@@ -2280,12 +2280,13 @@ html[data-theme="dark"] .bio-facts { background: #1c1e23; border-color: #30333b;
                 <li><strong>TEM operation and characterization:</strong> analyzed different powder samples using bright-field imaging, HRTEM, SAED, and STEM-EDX.</li>
               </ul>
             </div>
-            <a class="tem-open" href="tem-training.html">See what I did, with 23 images <span aria-hidden="true">→</span></a>
             </div>
+            <a class="tem-open" href="tem-training.html" aria-label="Open the TEM training page with images" title="Open TEM training"></a>
             <div class="tem-view" aria-hidden="true">
               <img class="on" src="images/tem/thumb/bf-04-100nm.jpg" alt="" loading="lazy">
               <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
               <span class="tem-cap">Bright-field · 100 nm</span>
+              <span class="tem-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
             </div>
           </div>
         </div>

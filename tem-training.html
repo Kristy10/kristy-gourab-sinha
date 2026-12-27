@@ -22,19 +22,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --page: #ffffff; --card: #ffffff; --line: #e3e8ef; --soft: #f5f7fa; --grid: rgba(226,232,240,.24);
-      --ink: #0f172a; --ink2: #334155; --ink3: #64748b; --blue: #2563eb; --blue-soft: #eff4ff;
+      --page: #ffffff; --card: #ffffff; --line: #e3e8ef; --soft: #f3f6fa; --grid: rgba(226,232,240,.24);
+      --ink: #0f172a; --ink2: #334155; --ink3: #64748b; --blue: #2563eb; --blue-soft: #eff4ff; --ring: #dfe5ee;
       --display: 'Playfair Display', Georgia, serif;
       --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
       --mono: 'JetBrains Mono', monospace;
+      --bar: 60px;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
       --page: #141518; --card: #1c1e23; --line: #30333b; --soft: #23262c; --grid: transparent;
-      --ink: #f1f5f9; --ink2: #c9d1e1; --ink3: #9aa6bd; --blue: #8fb3ff; --blue-soft: rgba(122,165,255,.13);
+      --ink: #f1f5f9; --ink2: #c9d1e1; --ink3: #9aa6bd; --blue: #8fb3ff; --blue-soft: rgba(122,165,255,.13); --ring: #2b2f38;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 8px); }
+    html:has(dialog[open]) { overflow: hidden; }
     body {
       margin: 0; font: 400 16px/1.7 var(--sans); color: var(--ink2); background-color: var(--page);
       background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -42,59 +44,119 @@
     }
     a { color: var(--blue); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
 
+    /* top bar with section links */
     .bar { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--line); }
-    .bar .wrap { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-    .back { display: inline-flex; align-items: center; gap: 9px; font: 600 14px/1 var(--sans); color: var(--ink); text-decoration: none; }
-    .back svg { width: 18px; height: 18px; color: var(--blue); flex: none; }
-    .back:hover { color: var(--blue); }
-    #theme { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--ink2); }
+    .bar .wrap { min-height: var(--bar); display: flex; align-items: center; gap: 20px; }
+    .back { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 600 14px/1 var(--sans); color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .back svg { width: 18px; height: 18px; color: var(--blue); flex: none; transition: transform .2s ease; }
+    .back:hover svg { transform: translateX(-3px); }
+    .jump { display: flex; gap: 2px; margin-left: auto; }
+    .jump a { padding: 12px 13px; font: 600 13.5px/1 var(--sans); color: var(--ink3); text-decoration: none; white-space: nowrap; border-radius: 8px; }
+    .jump a:hover { color: var(--ink); }
+    .jump a.on { color: var(--blue); background: var(--blue-soft); }
+    #theme { flex: none; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--ink2); }
     #theme svg { width: 18px; height: 18px; }
     .sun { display: none; } [data-theme="dark"] .sun { display: block; } [data-theme="dark"] .moon { display: none; }
 
-    header.top { padding: 54px 0 34px; }
-    .kick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; font: 600 12px/1 var(--mono); color: var(--ink3); }
-    .kick b { padding: 7px 11px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-weight: 600; }
-    h1 { margin: 0 0 12px; font: 700 clamp(2.1rem, 5vw, 3.2rem)/1.12 var(--display); color: var(--ink); letter-spacing: -.02em; text-wrap: balance; }
-    h1 em, h2 em { color: var(--blue); }
-    .org { margin: 0; max-width: 62ch; color: var(--ink2); }
-    .org strong { color: var(--ink); font-weight: 600; }
+    /* opening: title + microscope view */
+    .top { padding: 52px 0 64px; }
+    .top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 56px; align-items: center; }
+    .when { margin: 0 0 18px; font: 600 14px/1.4 var(--sans); color: var(--ink3); }
+    .when b { color: var(--blue); font-weight: 700; margin-right: 10px; }
+    h1 { margin: 0 0 20px; font: 700 clamp(3rem, 7.4vw, 5.6rem)/.98 var(--display); color: var(--ink); letter-spacing: -.03em; }
+    h1 em { display: block; color: var(--blue); }
+    .org { margin: 0; max-width: 46ch; font-size: 17px; }
+    .org strong { color: var(--ink); font-weight: 700; }
 
-    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-    .jump a { padding: 10px 15px; font: 600 13.5px/1 var(--sans); color: var(--ink2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-    .jump a:hover { color: var(--blue); border-color: var(--blue); }
+    .scope { margin: 0; }
+    .lens { position: relative; width: min(100%, 430px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #b9b9b9; isolation: isolate; }
+    .lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), inset 0 0 46px rgba(0,0,0,.42); pointer-events: none; z-index: 3; }
+    .rim { width: min(100%, 462px); margin: 0 auto; padding: 16px; border-radius: 50%; background: var(--ring); box-shadow: 0 30px 60px -34px rgba(15,23,42,.55); }
+    .zoomer { position: absolute; inset: -6%; }
+    .zoomer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; visibility: hidden; will-change: transform, opacity; }
+    .zoomer img:first-child { visibility: visible; }
+    .zoomer img.over {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 78%, transparent 91%);
+              mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 78%, transparent 91%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+    }
+    .zctl { display: none; width: min(100%, 462px); margin: 20px auto 0; }
+    .js .zctl { display: block; }
+    .zrow { display: flex; align-items: center; gap: 10px; }
+    .zbtn { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+    .zbtn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .zbtn:disabled { opacity: .35; cursor: default; }
+    .zbtn svg { width: 18px; height: 18px; }
+    #zoom { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    .zread { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 6px; min-height: 40px; font-size: 14px; line-height: 1.4; color: var(--ink3); }
+    .live { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font: 600 13px/1 var(--mono); color: var(--ink); white-space: nowrap; }
+    .live i { display: block; height: 7px; border: 2px solid currentColor; border-top: 0; }
 
-    section { padding: 34px 0 30px; border-top: 1px solid var(--line); }
-    h2 { margin: 0 0 8px; font: 700 clamp(1.55rem, 3vw, 2rem)/1.2 var(--display); color: var(--ink); }
-    h3 { margin: 30px 0 12px; font: 700 15.5px/1.4 var(--sans); color: var(--ink); }
-    .lead { margin: 0 0 22px; max-width: 66ch; color: var(--ink3); }
+    /* sections */
+    section { padding: 62px 0 66px; }
+    section + section { border-top: 1px solid var(--line); }
+    h2 { margin: 0 0 10px; font: 700 clamp(1.8rem, 3.6vw, 2.6rem)/1.15 var(--display); letter-spacing: -.015em; color: var(--ink); }
+    h2 em { color: var(--blue); }
+    h3 { margin: 40px 0 16px; font: 700 16.5px/1.4 var(--sans); color: var(--ink); }
+    .lead { margin: 0 0 30px; max-width: 62ch; color: var(--ink3); }
 
-    .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .steps li { counter-increment: s; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: 14.5px; line-height: 1.6; }
-    .steps li::before { content: counter(s); display: block; margin-bottom: 8px; font: 700 26px/1 var(--display); font-variant-numeric: lining-nums; color: var(--blue); }
-    .steps b { display: block; margin-bottom: 3px; color: var(--ink); font-weight: 700; }
+    /* what I did: a path of steps beside the photos */
+    .did { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .path { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+    .path li { counter-increment: s; position: relative; padding: 2px 0 30px 66px; }
+    .path li:last-child { padding-bottom: 0; }
+    .path li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--blue); background: var(--page); font: 700 19px/1 var(--display); font-variant-numeric: lining-nums; color: var(--blue); }
+    .path li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line); }
+    .path b { display: block; font-size: 17.5px; line-height: 1.4; color: var(--ink); }
 
-    .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 0 0 22px; }
-    .facts div { display: flex; flex-direction: column; }
-    .facts dt { font-size: 13px; color: var(--ink3); }
-    .facts dd { margin: 0; font-weight: 700; color: var(--ink); }
+    /* picture frames */
+    figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+    .shot { position: relative; flex: none; display: block; overflow: hidden; border-radius: 14px; background: var(--soft); aspect-ratio: 1; cursor: zoom-in; }
+    .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left bottom; display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+    .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(15,23,42,.14); }
+    .shot:hover img { transform: scale(1.05); }
+    .photo .shot img { object-position: center; }
+    figcaption { flex: none; padding-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+    figcaption b { display: inline-flex; align-items: center; gap: 7px; margin-right: 8px; font: 600 13px/1.5 var(--mono); color: var(--blue); white-space: nowrap; }
+    figcaption b::before { content: ""; width: 18px; height: 6px; border: 2px solid currentColor; border-top: 0; }
 
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    figure { margin: 0; min-width: 0; }
-    .shot { position: relative; display: block; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); aspect-ratio: 1; cursor: zoom-in; }
-    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
-    .shot:hover img { transform: scale(1.04); }
-    figcaption { margin-top: 9px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
-    figcaption b { display: inline-block; margin-right: 6px; font: 600 12.5px/1.5 var(--mono); color: var(--blue); }
-    .one { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 28px; align-items: center; }
-    .one p { margin: 0; max-width: 46ch; }
+    .prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .prep figure:first-child { grid-column: 1 / -1; }
+    .prep figure:first-child .shot { aspect-ratio: 2.1; }
+    .rig { display: grid; grid-template-columns: 1.06fr 1fr 1fr; gap: 20px; }
+    .rig figure:first-child { grid-row: span 2; }
+    .rig figure:first-child .shot { flex: 1; aspect-ratio: auto; min-height: 340px; }
+    .rig figure:not(:first-child) .shot { aspect-ratio: 4 / 3; }
+    .facts { margin: 0; padding: 22px 26px; display: grid; align-content: center; gap: 12px; border-radius: 14px; background: var(--blue-soft); }
+    .facts div { display: flex; justify-content: space-between; gap: 16px; }
+    .facts dt { color: var(--ink2); }
+    .facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; }
 
-    footer { padding: 26px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink3); }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .hero5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .hero5 figure:first-child { grid-column: span 2; grid-row: span 2; }
+    .hero5 figure:first-child .shot { flex: 1; aspect-ratio: auto; min-height: 300px; }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; }
+    .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 
-    html:has(dialog[open]) { overflow: hidden; }
+    /* dark room: high resolution and diffraction */
+    .dark { --page: #0c0d10; --card: #16181d; --line: #2b2e37; --soft: #16181d; --ink: #f4f7fc; --ink2: #cdd5e4; --ink3: #a3aec3; --blue: #9cbcff; background: #0c0d10; color: var(--ink2); }
+    section.dark, section.dark + section { border-top: 0; }
+    section.dark + section.dark { padding-top: 24px; }
+    .dark .shot::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+    .saed { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .saed .pic { position: relative; }
+    .mark { position: absolute; z-index: 2; width: 28px; height: 28px; margin: -14px 0 0 -14px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #0c0d10; font: 700 14px/1 var(--sans); pointer-events: none; }
+    .key { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+    .key li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; }
+    .key span { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #0c0d10; font: 700 14px/1 var(--sans); }
+    .key b { display: block; color: var(--ink); }
+
+    footer { padding: 30px 0 46px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink3); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* large image viewer */
     dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0b0c0f; color: #e8ecf4; }
     dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
     dialog::backdrop { background: #0b0c0f; }
@@ -108,19 +170,35 @@
     .lb-btn svg { width: 20px; height: 20px; }
     .lb-close { top: 10px; right: 14px; } .lb-prev { left: 12px; top: 50%; margin-top: -23px; } .lb-next { right: 12px; top: 50%; margin-top: -23px; }
 
-    @media (max-width: 860px) {
-      .steps, .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .one { grid-template-columns: 1fr; gap: 16px; }
+    @media (max-width: 940px) {
+      .top .wrap, .did, .saed { grid-template-columns: 1fr; gap: 40px; }
+      .top { padding: 34px 0 48px; }
+      .rig { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero5, .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero5 figure:first-child .shot { aspect-ratio: 1; }
+      .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 520px) {
-      .wrap { padding: 0 16px; }
-      header.top { padding: 34px 0 26px; }
-      .steps { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      :root { --bar: 106px; }
+      .bar .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 7px; }
+      #theme { margin-left: auto; }
+      .jump { order: 3; width: calc(100% + 40px); margin: 4px -20px 0; padding: 0 16px 7px; overflow-x: auto; scrollbar-width: none; }
+      .jump::-webkit-scrollbar { display: none; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 20px; }
+      section { padding: 46px 0 50px; }
+      .prep, .hero5, .three, .four, .rig { gap: 18px 14px; }
+      .rig figure:first-child { grid-column: 1 / -1; }
+      .rig .facts { grid-column: 1 / -1; }
+      .rig figure:nth-of-type(4) { grid-column: 1 / -1; }
       .stage { padding: 62px 8px 66px; }
       .lb-prev, .lb-next { top: auto; bottom: 10px; margin: 0; } .lb-prev { left: calc(50% - 56px); } .lb-next { right: calc(50% - 56px); }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shot img { transition: none; } .shot:hover img { transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .shot img, .back svg { transition: none; } .shot:hover img { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -130,6 +208,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         Kristy Gourab Sinha
       </a>
+      <nav class="jump" aria-label="On this page">
+        <a href="#did">What I did</a><a href="#setup">Microscope</a><a href="#bright-field">Bright-field</a><a href="#hrtem">HRTEM</a><a href="#saed">SAED</a>
+      </nav>
       <button id="theme" type="button" aria-label="Switch between light and dark mode">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -140,31 +221,41 @@
   <main>
     <header class="top">
       <div class="wrap">
-        <div class="kick"><b>Short Training</b> 01 Dec 2026 – Ongoing</div>
-        <h1>TEM <em>Training</em></h1>
-        <p class="org"><strong>Transmission Electron Microscopy</strong> at the Atomic Energy Centre, Dhaka, Bangladesh Atomic Energy Commission (BAEC), Shahbag, Dhaka.</p>
-        <nav class="jump" aria-label="On this page">
-          <a href="#did">What I did</a><a href="#setup">Microscope</a><a href="#bright-field">Bright-field</a><a href="#hrtem">HRTEM</a><a href="#saed">SAED</a>
-        </nav>
+        <div>
+          <p class="when"><b>Short training</b>01 Dec 2026 – Ongoing</p>
+          <h1>TEM <em>Training</em></h1>
+          <p class="org"><strong>Transmission Electron Microscopy</strong> at the Atomic Energy Centre, Dhaka, Bangladesh Atomic Energy Commission (BAEC), Shahbag, Dhaka.</p>
+        </div>
+        <div class="scope" id="scope">
+          <div class="rim"><div class="lens"><div class="zoomer" id="zoomer"><img src="images/tem/thumb/bf-01-500nm.jpg" alt="Bright-field TEM view of particle clusters"></div></div></div>
+          <div class="zctl">
+            <div class="zrow">
+              <button class="zbtn" id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input id="zoom" type="range" min="0" max="8" step="0.05" value="0" aria-label="Zoom into the TEM images">
+              <button class="zbtn" id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+            <div class="zread"><span id="zwhat">Bright-field, first area</span><span class="live"><span id="znm">500 nm</span><i id="zbar"></i></span></div>
+          </div>
+        </div>
       </div>
     </header>
 
     <section id="did">
-      <div class="wrap">
-        <h2>What I <em>did</em></h2>
-        <p class="lead">From dry powder to images and diffraction patterns.</p>
-        <ol class="steps">
-          <li><b>Dispersed the powder</b>Powder samples were dispersed in acetone by ultrasonication.</li>
-          <li><b>Drop-cast on a grid</b>The suspension was drop-cast onto carbon-coated copper grids.</li>
-          <li><b>Dried the grid</b>The grids were dried before TEM observation.</li>
-          <li><b>Imaged and analyzed</b>Different powder samples were studied with bright-field imaging, HRTEM, SAED, and STEM-EDX.</li>
-        </ol>
-
-        <h3>Preparing the sample</h3>
-        <div class="grid">
-          <figure><a class="shot" href="images/tem/full/prep-grids.jpg"><img src="images/tem/thumb/prep-grids.jpg" alt="Blue storage box of TEM grids labelled Formvar/Carbon 300 Mesh, Copper" loading="lazy"></a><figcaption>Formvar/carbon-coated copper grids, 300 mesh</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/prep-drying.jpg"><img src="images/tem/thumb/prep-drying.jpg" alt="Glass dish with three small round grids on filter paper, each marked with a sample code" loading="lazy"></a><figcaption>Grids drying on filter paper in a glass dish</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/prep-holder.jpg"><img src="images/tem/thumb/prep-holder.jpg" alt="Gold-coloured tip of a TEM sample holder with a round opening for the grid" loading="lazy"></a><figcaption>Tip of the sample holder, where the grid sits</figcaption></figure>
+      <div class="wrap did">
+        <div>
+          <h2>What I <em>did</em></h2>
+          <p class="lead">From dry powder to images and diffraction patterns.</p>
+          <ol class="path">
+            <li><b>Dispersed the powder</b>Powder samples were dispersed in acetone by ultrasonication.</li>
+            <li><b>Drop-cast on a grid</b>The suspension was drop-cast onto carbon-coated copper grids.</li>
+            <li><b>Dried the grid</b>The grids were dried before TEM observation.</li>
+            <li><b>Imaged and analyzed</b>Different powder samples were studied with bright-field imaging, HRTEM, SAED, and STEM-EDX.</li>
+          </ol>
+        </div>
+        <div class="prep photo">
+          <figure><a class="shot" href="images/tem/full/prep-grids.jpg"><img src="images/tem/thumb/prep-grids.jpg" alt="Blue storage box of TEM grids labelled Formvar/Carbon 300 Mesh, Copper" loading="lazy" style="object-position:50% 48%"></a><figcaption>Formvar/carbon-coated copper grids, 300 mesh</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/prep-drying.jpg"><img src="images/tem/thumb/prep-drying.jpg" alt="Glass dish with three small round grids on filter paper, each marked with a sample code" loading="lazy"></a><figcaption>Grids drying on filter paper</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/prep-holder.jpg"><img src="images/tem/thumb/prep-holder.jpg" alt="Gold-coloured tip of a TEM sample holder with a round opening for the grid" loading="lazy"></a><figcaption>Sample holder tip, where the grid sits</figcaption></figure>
         </div>
       </div>
     </section>
@@ -173,17 +264,17 @@
       <div class="wrap">
         <h2>The <em>microscope</em></h2>
         <p class="lead">The instrument, its control panels and the software used to find, focus and record each area.</p>
-        <dl class="facts">
-          <div><dt>Microscope</dt><dd>Talos TEM</dd></div>
-          <div><dt>High tension</dt><dd>200 kV</dd></div>
-          <div><dt>Camera</dt><dd>Ceta</dd></div>
-          <div><dt>Acquisition software</dt><dd>Velox</dd></div>
-        </dl>
-        <div class="grid four">
-          <figure><a class="shot" href="images/tem/full/setup-column.jpg?v=2"><img src="images/tem/thumb/setup-column.jpg?v=2" alt="Open microscope enclosure showing the TEM column and a white liquid-nitrogen dewar" loading="lazy"></a><figcaption>Microscope column and liquid-nitrogen dewar</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-controls.jpg?v=2"><img src="images/tem/thumb/setup-controls.jpg?v=2" alt="Left and right TEM control panels with knobs for intensity, magnification and focus" loading="lazy"></a><figcaption>Control panels for intensity, stigmator, magnification and focus</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-interface.jpg?v=2"><img src="images/tem/thumb/setup-interface.jpg?v=2" alt="TEM user interface in bright-field mode at 4300 times magnification and 200 kilovolts" loading="lazy"></a><figcaption>TEM user interface in bright-field mode, SA 4300×</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-velox.jpg?v=2"><img src="images/tem/thumb/setup-velox.jpg?v=2" alt="Velox software on a monitor showing a particle cluster being recorded" loading="lazy"></a><figcaption>Recording a particle cluster in Velox at 22.5 k×</figcaption></figure>
+        <div class="rig photo">
+          <figure><a class="shot" href="images/tem/full/setup-column.jpg?v=2"><img src="images/tem/full/setup-column.jpg?v=2" alt="Open microscope enclosure showing the TEM column and a white liquid-nitrogen dewar" loading="lazy"></a><figcaption>Microscope column and liquid-nitrogen dewar</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/setup-controls.jpg?v=2"><img src="images/tem/thumb/setup-controls.jpg?v=2" alt="Left and right TEM control panels with knobs for intensity, magnification and focus" loading="lazy"></a><figcaption>Control panels: intensity, stigmator, magnification and focus</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/setup-interface.jpg?v=2"><img src="images/tem/thumb/setup-interface.jpg?v=2" alt="TEM user interface in bright-field mode at 4300 times magnification and 200 kilovolts" loading="lazy"></a><figcaption>TEM user interface in bright-field mode, <span style="white-space:nowrap">SA 4300×</span></figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/setup-velox.jpg?v=2"><img src="images/tem/thumb/setup-velox.jpg?v=2" alt="Velox software on a monitor showing a particle cluster being recorded" loading="lazy"></a><figcaption>Recording a particle cluster in Velox at <span style="white-space:nowrap">22.5 k×</span></figcaption></figure>
+          <dl class="facts">
+            <div><dt>Microscope</dt><dd>Talos TEM</dd></div>
+            <div><dt>High tension</dt><dd>200 kV</dd></div>
+            <div><dt>Camera</dt><dd>Ceta</dd></div>
+            <div><dt>Software</dt><dd>Velox</dd></div>
+          </dl>
         </div>
       </div>
     </section>
@@ -193,54 +284,69 @@
         <h2>Bright-field <em>imaging</em></h2>
         <p class="lead">Used to see how the particles are spread on the grid, and their size and shape. The scale bar of each image is given in its caption.</p>
 
-        <h3>One area, step by step from 500 nm to 100 nm</h3>
-        <div class="grid">
-          <figure><a class="shot" href="images/tem/full/bf-01-500nm.jpg"><img src="images/tem/thumb/bf-01-500nm.jpg" alt="Low-magnification bright-field image with many small dark particles in clusters and chains" loading="lazy"></a><figcaption><b>500 nm</b>Overview: particles in clusters and chains</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-02-500nm.jpg"><img src="images/tem/thumb/bf-02-500nm.jpg" alt="Bright-field image of the central particle clusters" loading="lazy"></a><figcaption><b>500 nm</b>Closer view of the central clusters</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-03-200nm.jpg"><img src="images/tem/thumb/bf-03-200nm.jpg" alt="Bright-field image of the same clusters with individual particles visible" loading="lazy"></a><figcaption><b>200 nm</b>The same clusters, with separate particles visible</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-04-100nm.jpg"><img src="images/tem/thumb/bf-04-100nm.jpg" alt="Upper cluster with one large dark particle among smaller ones" loading="lazy"></a><figcaption><b>100 nm</b>Upper cluster, with one much larger particle</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-05-100nm.jpg"><img src="images/tem/thumb/bf-05-100nm.jpg" alt="Lower cluster where particles form a loop" loading="lazy"></a><figcaption><b>100 nm</b>Lower cluster, where particles form a loop</figcaption></figure>
+        <h3>One area, from 500 nm to 100 nm</h3>
+        <div class="hero5">
+          <figure><a class="shot" href="images/tem/full/bf-01-500nm.jpg"><img src="images/tem/full/bf-01-500nm.jpg" alt="Low-magnification bright-field image with many small dark particles in clusters and chains" loading="lazy"></a><figcaption><b>500 nm</b>Overview: particles in clusters and chains</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-02-500nm.jpg"><img src="images/tem/thumb/bf-02-500nm.jpg" alt="Bright-field image of the central particle clusters" loading="lazy"></a><figcaption><b>500 nm</b>Central clusters</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-03-200nm.jpg"><img src="images/tem/thumb/bf-03-200nm.jpg" alt="Bright-field image of the same clusters with individual particles visible" loading="lazy"></a><figcaption><b>200 nm</b>Separate particles visible</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-04-100nm.jpg"><img src="images/tem/thumb/bf-04-100nm.jpg" alt="Upper cluster with one large dark particle among smaller ones" loading="lazy"></a><figcaption><b>100 nm</b>Upper cluster, one much larger particle</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-05-100nm.jpg"><img src="images/tem/thumb/bf-05-100nm.jpg" alt="Lower cluster where particles form a loop" loading="lazy"></a><figcaption><b>100 nm</b>Lower cluster, forming a loop</figcaption></figure>
         </div>
 
         <h3>Other areas, down to 50 nm</h3>
-        <div class="grid">
+        <div class="three">
           <figure><a class="shot" href="images/tem/full/bf-06-100nm.jpg"><img src="images/tem/thumb/bf-06-100nm.jpg" alt="Bright-field image of a second particle cluster" loading="lazy"></a><figcaption><b>100 nm</b>Second area</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-07-100nm.jpg"><img src="images/tem/thumb/bf-07-100nm.jpg" alt="Second image of the same cluster with different contrast in some particles" loading="lazy"></a><figcaption><b>100 nm</b>Second area again, with changed particle contrast</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-07-100nm.jpg"><img src="images/tem/thumb/bf-07-100nm.jpg" alt="Second image of the same cluster with different contrast in some particles" loading="lazy"></a><figcaption><b>100 nm</b>Second area, changed particle contrast</figcaption></figure>
           <figure><a class="shot" href="images/tem/full/bf-08-50nm.jpg"><img src="images/tem/thumb/bf-08-50nm.jpg" alt="Closer bright-field image of the second cluster" loading="lazy"></a><figcaption><b>50 nm</b>Second area, closer view</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-09-50nm.jpg"><img src="images/tem/thumb/bf-09-50nm.jpg" alt="Individual particles showing internal contrast and straight boundaries" loading="lazy"></a><figcaption><b>50 nm</b>Second area, contrast inside single particles</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-09-50nm.jpg"><img src="images/tem/thumb/bf-09-50nm.jpg" alt="Individual particles showing internal contrast and straight boundaries" loading="lazy"></a><figcaption><b>50 nm</b>Second area, contrast inside particles</figcaption></figure>
           <figure><a class="shot" href="images/tem/full/bf-10-100nm.jpg"><img src="images/tem/thumb/bf-10-100nm.jpg" alt="Bright-field image of a third particle cluster" loading="lazy"></a><figcaption><b>100 nm</b>Third area</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/bf-11-50nm.jpg"><img src="images/tem/thumb/bf-11-50nm.jpg" alt="Closer image of the third cluster including striped particles" loading="lazy"></a><figcaption><b>50 nm</b>Third area, including striped particles</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/bf-11-50nm.jpg"><img src="images/tem/thumb/bf-11-50nm.jpg" alt="Closer image of the third cluster including striped particles" loading="lazy"></a><figcaption><b>50 nm</b>Third area, with striped particles</figcaption></figure>
         </div>
       </div>
     </section>
 
-    <section id="hrtem">
+    <section id="hrtem" class="dark">
       <div class="wrap">
         <h2>High-resolution <em>TEM</em></h2>
         <p class="lead">At higher magnification, lattice fringes become visible inside the particles.</p>
-        <div class="grid four">
-          <figure><a class="shot" href="images/tem/full/hr-01-20nm.jpg"><img src="images/tem/thumb/hr-01-20nm.jpg" alt="High-resolution image of overlapping particles with fine lattice fringes" loading="lazy"></a><figcaption><b>20 nm</b>Fringes in overlapping particles</figcaption></figure>
+        <div class="four">
+          <figure><a class="shot" href="images/tem/full/hr-01-20nm.jpg"><img src="images/tem/thumb/hr-01-20nm.jpg" alt="High-resolution image of overlapping particles with fine lattice fringes" loading="lazy"></a><figcaption><b>20 nm</b>Second area: fringes in overlapping particles</figcaption></figure>
           <figure><a class="shot" href="images/tem/full/hr-02-20nm.jpg"><img src="images/tem/thumb/hr-02-20nm.jpg" alt="High-resolution image of several particles with lattice fringes" loading="lazy"></a><figcaption><b>20 nm</b>Fringes across several particles</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/hr-03-5nm.jpg"><img src="images/tem/thumb/hr-03-5nm.jpg" alt="Lattice fringes running in different directions where particles meet" loading="lazy"></a><figcaption><b>5 nm</b>Fringes running in different directions</figcaption></figure>
+          <figure><a class="shot" href="images/tem/full/hr-03-5nm.jpg"><img src="images/tem/thumb/hr-03-5nm.jpg" alt="Lattice fringes running in different directions where particles meet" loading="lazy"></a><figcaption><b>5 nm</b>Part of the first image, closer: fringes in different directions</figcaption></figure>
           <figure><a class="shot" href="images/tem/full/hr-04-2nm.jpg"><img src="images/tem/thumb/hr-04-2nm.jpg" alt="Close view of parallel lattice fringes" loading="lazy"></a><figcaption><b>2 nm</b>Parallel fringes, closest view</figcaption></figure>
         </div>
       </div>
     </section>
 
-    <section id="saed">
-      <div class="wrap">
-        <h2>Electron <em>diffraction</em></h2>
-        <p class="lead">Selected area electron diffraction (SAED).</p>
-        <div class="one">
-          <figure><a class="shot" href="images/tem/full/saed-01.jpg"><img src="images/tem/thumb/saed-01.jpg" alt="Diffraction pattern with broad rings, small bright spots and the shadow of the beam stop" loading="lazy"></a><figcaption><b>10 nm⁻¹</b>SAED pattern</figcaption></figure>
-          <p>The pattern shows broad, diffuse rings together with small bright diffraction spots. The dark shape in the middle is the beam stop, which blocks the bright central beam.</p>
+    <section id="saed" class="dark">
+      <div class="wrap saed">
+        <figure>
+          <div class="pic">
+            <a class="shot" href="images/tem/full/saed-01.jpg"><img src="images/tem/full/saed-01.jpg" alt="Diffraction pattern with broad rings, small bright spots and the shadow of the beam stop" loading="lazy"></a>
+            <span class="mark" style="left:51%;top:33.4%" aria-hidden="true">1</span>
+            <span class="mark" style="left:67.4%;top:59.6%" aria-hidden="true">2</span>
+            <span class="mark" style="left:24%;top:51.5%" aria-hidden="true">3</span>
+          </div>
+          <figcaption><b>10 nm⁻¹</b>SAED pattern</figcaption>
+        </figure>
+        <div>
+          <h2>Electron <em>diffraction</em></h2>
+          <p class="lead">Selected area electron diffraction (SAED) records how the sample scatters the electron beam.</p>
+          <ol class="key">
+            <li><span aria-hidden="true">1</span><div><b>Diffuse rings</b>Broad, soft rings around the centre.</div></li>
+            <li><span aria-hidden="true">2</span><div><b>Bright spots</b>Small, sharp diffraction spots.</div></li>
+            <li><span aria-hidden="true">3</span><div><b>Beam stop</b>The dark bar that blocks the bright central beam.</div></li>
+          </ol>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap"><span>© 2026 Kristy Gourab Sinha</span><a href="index.html#tem-training">Back to portfolio</a></div>
+    <div class="wrap">
+      <a class="back" href="index.html#tem-training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Back to portfolio</a>
+      <span>© 2026 Kristy Gourab Sinha</span>
+    </div>
   </footer>
 
   <dialog id="lb" aria-label="Image viewer">
@@ -256,22 +362,110 @@
   <script>
     (function () {
       var root = document.documentElement;
+      root.classList.add('js');
       document.getElementById('theme').addEventListener('click', function () {
         var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', t);
         try { localStorage.setItem('kgs-theme', t); } catch (e) {}
       });
 
-      // image viewer (without it, each picture still opens as a plain link)
-      var box = document.getElementById('lb'), img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
+      /* ── Microscope view: zoom through the real images ──
+         link = [scale, x, y]: the next image is the same area, `scale` times closer,
+         and (x, y) is the point that stays still. Measured by matching the images to each other.
+         null = a different area, so it only cross-fades. field = image width in nm. */
+      var stops = [
+        { f: 'bf-01-500nm', field: 3331, link: [2.032, 0.5166, 0.3833], what: 'Bright-field, first area' },
+        { f: 'bf-02-500nm', field: 1637, link: [1.603, 0.3735, 0.4658], what: 'Bright-field, first area' },
+        { f: 'bf-03-200nm', field: 1015, link: [2.038, 0.3252, -0.0956], what: 'Bright-field, first area' },
+        { f: 'bf-04-100nm', field: 498,  link: null,                   what: 'Bright-field, first area' },
+        { f: 'bf-07-100nm', field: 499,  link: [1.603, 0.7916, 0.4377], what: 'Bright-field, second area' },
+        { f: 'bf-08-50nm',  field: 311,  link: [1.627, 0.6434, 0.5733], what: 'Bright-field, second area' },
+        { f: 'bf-09-50nm',  field: 187,  link: [2.080, 0.9570, 1.0339], what: 'Bright-field, second area' },
+        { f: 'hr-01-20nm',  field: 88.4, link: [4.161, 0.6437, 0.5959], what: 'High resolution, second area' },
+        { f: 'hr-03-5nm',   field: 21.5, link: null,                   what: 'High resolution, second area' }
+      ];
+      var box = document.getElementById('zoomer'), slider = document.getElementById('zoom');
+      var zin = document.getElementById('zin'), zout = document.getElementById('zout');
+      var nmEl = document.getElementById('znm'), barEl = document.getElementById('zbar'), whatEl = document.getElementById('zwhat');
+      var last = stops.length - 1, v = 0, anim = 0;
+      var layers = stops.map(function (s, i) {
+        var im = i ? new Image() : box.querySelector('img');
+        if (i) { im.alt = ''; im.src = 'images/tem/thumb/' + s.f + '.jpg'; box.appendChild(im); }
+        return im;
+      });
+      function draw() {
+        var i = Math.min(last, Math.floor(v)), t = v - i, L = stops[i].link;
+        layers.forEach(function (im, k) {
+          var on = k === i || (k === i + 1 && t > 0);
+          im.style.visibility = on ? 'visible' : 'hidden';
+          im.classList.toggle('over', k === i + 1 && !!L);
+          if (!on) return;
+          var up = k === i + 1;
+          im.style.transformOrigin = L ? (L[1] * 100) + '% ' + (L[2] * 100) + '%' : '50% 50%';
+          im.style.transform = L ? 'scale(' + Math.pow(L[0], up ? t - 1 : t) + ')' : 'none';
+          var a = up ? Math.max(0, Math.min(1, (t - 0.2) / 0.6)) : 1;
+          im.style.opacity = a * a * (3 - 2 * a);
+        });
+        var n = stops[Math.min(last, i + 1)];
+        var field = L ? stops[i].field * Math.pow(n.field / stops[i].field, t) : (t < 0.5 ? stops[i].field : n.field);
+        var pxPerNm = box.offsetWidth / field, pick = 1;
+        [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].forEach(function (c) { if (c * pxPerNm <= 120) pick = c; });
+        nmEl.textContent = pick + ' nm';
+        barEl.style.width = Math.round(pick * pxPerNm) + 'px';
+        var w = (t < 0.5 ? stops[i] : n).what;
+        if (whatEl.textContent !== w) whatEl.textContent = w;
+        slider.value = v;
+        slider.setAttribute('aria-valuetext', w + ', scale bar ' + pick + ' nanometres');
+        zout.disabled = v <= 0; zin.disabled = v >= last;
+      }
+      function stop() { if (anim) { cancelAnimationFrame(anim); anim = 0; } }
+      function glide(to, ms) {
+        stop();
+        var from = v, t0 = 0;
+        (function step(ts) {
+          if (ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / ms); v = from + (to - from) * p * p * (3 - 2 * p); draw(); if (p >= 1) { v = to; draw(); anim = 0; return; } }
+          anim = requestAnimationFrame(step);
+        })();
+      }
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function to(n) { n = Math.max(0, Math.min(last, n)); if (calm) { stop(); v = n; draw(); } else glide(n, 900); }
+      slider.addEventListener('input', function () { stop(); v = parseFloat(slider.value); draw(); });
+      zin.addEventListener('click', function () { to(Math.floor(v + 0.001) + 1); });
+      zout.addEventListener('click', function () { to(Math.ceil(v - 0.001) - 1); });
+      window.addEventListener('resize', draw);
+      draw();
+      // one gentle zoom into the first area when the page opens; any use of the controls takes over
+      if (!calm) {
+        var ready = layers.slice(1, 4).map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; });
+        Promise.all(ready).then(function () { setTimeout(function () { if (v === 0 && !anim) glide(3, 6000); }, 500); });
+      }
+
+      // highlight the section being read
+      var links = Array.prototype.slice.call(document.querySelectorAll('.jump a'));
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            links.forEach(function (a) {
+              var on = a.getAttribute('href') === '#' + e.target.id;
+              a.classList.toggle('on', on);
+              if (on) a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 60; // keep it visible on phones
+            });
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+      }
+
+      // large image viewer (without it, each picture still opens as a plain link)
+      var dlg = document.getElementById('lb'), img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
       var shots = Array.prototype.slice.call(document.querySelectorAll('.shot')), at = 0;
-      if (!box.showModal) return;
+      if (!dlg.showModal) return;
       function show(i) {
         at = (i + shots.length) % shots.length;
         var a = shots[at];
         img.src = a.href;
         img.alt = a.querySelector('img').alt;
-        cap.innerHTML = a.parentNode.querySelector('figcaption').innerHTML;
+        cap.innerHTML = a.closest('figure').querySelector('figcaption').innerHTML;
         var n = document.createElement('span');
         n.textContent = (at + 1) + ' of ' + shots.length;
         cap.appendChild(n);
@@ -279,15 +473,15 @@
       shots.forEach(function (a, i) {
         a.addEventListener('click', function (e) {
           if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-          e.preventDefault(); show(i); box.showModal();
+          e.preventDefault(); show(i); dlg.showModal();
         });
       });
-      box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });
-      box.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
-      box.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
-      box.addEventListener('click', function (e) { if (e.target.className === 'stage') box.close(); });
-      box.addEventListener('close', function () { img.removeAttribute('src'); shots[at].focus({ preventScroll: true }); shots[at].scrollIntoView({ block: 'nearest' }); });
-      box.addEventListener('keydown', function (e) {
+      dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
+      dlg.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
+      dlg.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
+      dlg.addEventListener('click', function (e) { if (e.target.className === 'stage') dlg.close(); });
+      dlg.addEventListener('close', function () { img.removeAttribute('src'); shots[at].focus({ preventScroll: true }); shots[at].scrollIntoView({ block: 'nearest' }); });
+      dlg.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowLeft') show(at - 1);
         if (e.key === 'ArrowRight') show(at + 1);
       });
