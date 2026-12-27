@@ -394,7 +394,7 @@
         if (ph < 4) setPhase(ph + 1);
         else if (fadeOut === 0) fadeOut = 0.0001;
       }
-      if (fadeOut > 0) { fadeOut += dt / 0.9; if (fadeOut >= 1) { fadeOut = 0; setPhase(0); } }
+      if (fadeOut > 0) { fadeOut += dt / 0.9; if (fadeOut >= 1) { fadeOut = 0; setPhase(0); wrap.dispatchEvent(new CustomEvent('dft-cycle-end')); } }
     }
 
     // ── Camera ──
@@ -422,7 +422,7 @@
         host: ['#6d8ff7', '#f0f4ff', '#26409e'], surf: ['#a78bfa', '#faf5ff', '#5b21b6'],
         gas: ['#fbbf24', '#fff8e3', '#b45309'], ads: ['#fb7185', '#fff1f2', '#9f1239'],
         edge: '165,180,252', edgeA: 0.34, box: '196,181,253', site: '52,211,153', shadow: '0,0,0', glow: '251,113,133',
-        rhoP: '250,204,21', rhoM: '34,211,238', text: '#94a3b8', ok: '#34d399', bg: '#0e1016'
+        rhoP: '250,204,21', rhoM: '34,211,238', text: '#94a3b8', ok: '#34d399', bg: '#0b101c'
       }
     };
     for (const k in PAL) ['host', 'surf', 'gas', 'ads'].forEach(n => { PAL[k][n + 'RGB'] = PAL[k][n].map(hex); });
@@ -717,6 +717,8 @@
     }));
 
     // ── Loop (paused when off-screen or tab hidden) ──
+    // tem-scope.js shows the TEM view in the same card; rest while it is on
+    const resting = () => wrap.getAttribute('data-mode') === 'tem';
     let visible = true, last = 0, raf = 0;
     function frame(now) {
       raf = 0;
@@ -724,9 +726,10 @@
       clock += dt; simT += dt * 0.25; if (simT >= 50) simT = 0;
       if (!dragging) { yawVel += (AUTO - yawVel) * Math.min(1, dt * 1.5); yaw += yawVel * dt; pitch += (0.5 + 0.06 * Math.sin(clock * 0.35) - pitch) * Math.min(1, dt * 0.6); }
       stepWorld(dt); stepSCF(dt); render();
-      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden && !resting()) raf = requestAnimationFrame(frame);
     }
-    function kick() { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    wrap.addEventListener('kgs-mode', () => { if (!resting()) { resize(); setPhase(0); kick(); } });
+    function kick() { if (!raf && visible && !document.hidden && !resting()) { last = 0; raf = requestAnimationFrame(frame); } }
     function inView() { const r = wrap.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || 800); }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; kick(); }).observe(wrap);
     // fallback: some mobile browsers deliver IntersectionObserver late, so re-check on scroll/resize
