@@ -2,7 +2,7 @@
    Hero card: how a TEM image is taken, shown with real micrographs.
    Intensity up -> magnification up to a particle clump -> focus ->
    intensity down -> magnification up -> focus -> HRTEM lattice fringes.
-   Takes turns with the DFT simulation (script.js) until a visitor picks one.
+   Plays in a loop; the buttons under it jump to a step.
    ========================================================================== */
 (function () {
   'use strict';
@@ -47,7 +47,8 @@
     { step: 4, d: 3.6, k: 'm', say: 'Magnification up', v: 8, f: 1.7 },
     { step: 4, d: 2.2, k: 'm', say: 'Highest magnification', v: 9, f: 2.4 },
     { step: 4, d: 2.2, k: 'f', say: 'Final focus', f: 0, e: 1.28 },
-    { step: 4, d: 4.6, k: '', say: 'HRTEM: lattice fringes' }
+    { step: 4, d: 4.6, k: '', say: 'HRTEM: lattice fringes', hr: true },
+    { step: 4, d: 1.6, k: 'i', say: 'Back to the start', b: 0.1, e: 1 }
   ];
   var total = 0, cur = { b: 0.1, v: 0, f: 0, e: 1 };
   script.forEach(function (s) {
@@ -73,7 +74,6 @@
   Array.prototype.forEach.call(stage.querySelectorAll('[data-knob]'), function (k) { knobs[k.getAttribute('data-knob')] = k; });
   Array.prototype.forEach.call(stage.querySelectorAll('[data-coil]'), function (c) { coils[c.getAttribute('data-coil')] = c; });
   var steps = Array.prototype.slice.call(wrap.querySelectorAll('.tem-step'));
-  var tabs = Array.prototype.slice.call(wrap.querySelectorAll('.mode-tab'));
   var mix = function (a, b, t) { return a + (b - a) * t; };
   var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
   var smooth = function (t) { return t * t * (3 - 2 * t); };
@@ -146,51 +146,38 @@
       say.textContent = s.say;
       ['i', 'm', 'f'].forEach(function (k) { knobs[k].classList.toggle('on', s.k === k); coils[k].classList.toggle('on', s.k === k); });
       steps.forEach(function (el, n) { el.classList.toggle('on', n === s.step); el.classList.toggle('done', n < s.step); });
-      stage.classList.toggle('hr', i === script.length - 1);
+      stage.classList.toggle('hr', !!s.hr);
     }
     prog.style.width = (100 * clamp(t / total)).toFixed(1) + '%';
   }
 
-  // ── Which animation is on ──
-  var picked = false; // true once the visitor chooses; then nothing switches by itself
-  function mode() { return wrap.getAttribute('data-mode'); }
-  function setMode(m) {
-    wrap.setAttribute('data-mode', m);
-    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
-    if (m === 'tem') { time = calm ? script[4].t0 + script[4].d - 0.01 : 0; shown = -1; apply(time); kick(); }
-    wrap.dispatchEvent(new CustomEvent('kgs-mode'));
-  }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { picked = true; setMode(b.getAttribute('data-mode')); }); });
   steps.forEach(function (el, n) {
     el.addEventListener('click', function () {
-      picked = true;
       var own = script.filter(function (s) { return s.step === n; });
       time = calm ? own[own.length - 1].t0 + own[own.length - 1].d - 0.01 : own[0].t0;
       shown = -1; apply(time); kick();
     });
   });
-  wrap.addEventListener('dft-cycle-end', function () { if (!picked) setMode('tem'); });
-
-  // ── Clock: runs only while the card is on screen and showing the TEM ──
+  // ── Clock: runs only while the card is on screen ──
   var time = 0, raf = 0, before = 0, seen = true;
-  function running() { return seen && !document.hidden && mode() === 'tem' && !calm; }
+  function running() { return seen && !document.hidden && !calm; }
   function frame(now) {
     raf = 0;
     if (!running()) return;
     var dt = Math.min(0.05, before ? (now - before) / 1000 : 0.016);
     before = now; clock += dt;
     if (layers[1].complete && layers[2].complete) time += dt; // wait for the first pictures
-    if (time >= total) {
-      if (picked) { time = 0; shown = -1; } else { setMode('dft'); return; }
-    }
+    if (time >= total) time = 0;
     apply(time);
     raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf && running()) { before = 0; raf = requestAnimationFrame(frame); } }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; kick(); }).observe(wrap);
   document.addEventListener('visibilitychange', kick);
-  window.addEventListener('resize', function () { if (mode() === 'tem') apply(time); });
+  window.addEventListener('resize', function () { apply(time); });
 
   loadImages();
-  setMode('tem');
+  if (calm) time = script[4].t0 + script[4].d - 0.01; // reduced motion: one still, sharp picture
+  apply(time);
+  kick();
 })();
