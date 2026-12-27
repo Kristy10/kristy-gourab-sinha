@@ -2543,6 +2543,23 @@ html[data-theme="dark"] .bio-facts { background: #1c1e23; border-color: #30333b;
 
       <!-- Exact 3rd Image Box Layout with ORCID iD badge, serif title & monospace funding -->
       <div class="sir-proj-grid reveal">
+        <!-- M.Sc. Thesis (ongoing) -->
+        <div class="sir-proj-card">
+          <div class="sir-proj-header">
+            <div class="sir-proj-title" style="font-variant-numeric:lining-nums">Exploring the Effects of Sb on the Corrosion Behaviour and Mechanical Properties of <span style="white-space:nowrap">Mg-10Gd-<em>x</em>Sb</span> (<em>x</em> = 0, 0.1, 0.3, 0.5, 1.0 wt%) Alloys</div>
+            <div class="sir-proj-meta-top">
+              <span class="sir-proj-status status-active">ONGOING</span>
+              <svg viewBox="0 0 256 256" style="width:15px;height:15px"><circle cx="128" cy="128" r="128" fill="#A6CE39"/><path fill="#fff" d="M86 186H71V79h15v107zm22-107h42c40 0 57 28 57 54 0 27-22 53-57 53H108V79zm15 93h25c35 0 43-27 43-40 0-21-14-39-44-39h-24v79zM89 57a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></svg>
+            </div>
+          </div>
+          <div class="sir-proj-subtag">M.Sc. Thesis (CASR Funded)</div>
+          <div class="sir-proj-divider">
+            <div class="sir-proj-funding">
+              Committee for Advanced Studies and Research (CASR), Bangladesh University of Engineering and Technology
+            </div>
+          </div>
+        </div>
+
         <!-- Project 1 -->
         <div class="sir-proj-card">
           <div class="sir-proj-header">
@@ -3106,24 +3123,6 @@ html[data-theme="dark"] .bio-facts { background: #1c1e23; border-color: #30333b;
         }
       });
     }
-
-    async function loadVisitorCount() {
-      const el = document.getElementById('visitor-count');
-      try {
-        const res = await fetch('https://api.countapi.xyz/hit/kristy-gourab-sinha-buet-portfolio/visits');
-        if (res.ok) {
-          const d = await res.json();
-          if (el) el.textContent = Number(d.value).toLocaleString();
-          return;
-        }
-      } catch (e) {}
-
-      let stored = localStorage.getItem('local_portfolio_visits');
-      let val = stored ? parseInt(stored, 10) + 1 : 1482;
-      localStorage.setItem('local_portfolio_visits', val);
-      if (el) el.textContent = Number(val).toLocaleString();
-    }
-    loadVisitorCount();
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
