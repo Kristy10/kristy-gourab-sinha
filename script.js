@@ -790,6 +790,61 @@
     update();
   }
 
+  // 8d. TEM training card — cycles through images while the mouse (or keyboard
+  //     focus) is on it. Touch screens have no hover, so there it cycles while in view.
+  function initTemPreview() {
+    var card = document.getElementById('tem-card');
+    if (!card) return;
+    var imgs = card.querySelectorAll('.tem-view img');
+    var cap = card.querySelector('.tem-cap');
+    if (imgs.length < 2 || !cap) return;
+    var shots = [
+      ['bf-04-100nm', 'Bright-field · 100 nm'],
+      ['setup-column', 'TEM column'],
+      ['bf-01-500nm', 'Bright-field · 500 nm'],
+      ['bf-09-50nm', 'Bright-field · 50 nm'],
+      ['hr-01-20nm', 'HRTEM · 20 nm'],
+      ['hr-03-5nm', 'HRTEM · 5 nm'],
+      ['saed-01', 'SAED pattern'],
+      ['setup-controls', 'Control panels']
+    ];
+    var url = function (i) { return 'images/tem/thumb/' + shots[i][0] + '.jpg'; };
+    var at = 0, front = 0, timer = 0, running = false, run = 0;
+
+    function next() {
+      timer = 0;
+      if (!running) return;
+      var i = (at + 1) % shots.length, pre = new Image(), mine = run;
+      var swap = function () {
+        if (!running || mine !== run) return; // stopped or restarted while loading
+        var back = 1 - front;
+        imgs[back].src = pre.src;
+        imgs[back].classList.add('on');
+        imgs[front].classList.remove('on');
+        cap.textContent = shots[i][1];
+        front = back; at = i;
+        timer = setTimeout(next, 1300);
+      };
+      pre.onload = swap;
+      pre.onerror = function () { if (running && mine === run) { at = i; timer = setTimeout(next, 1300); } };
+      pre.src = url(i);
+    }
+    function start(delay) { if (running) return; running = true; run++; timer = setTimeout(next, delay); }
+    function stop() { running = false; if (timer) { clearTimeout(timer); timer = 0; } }
+
+    card.addEventListener('mouseenter', function () { start(250); });
+    card.addEventListener('mouseleave', stop);
+    card.addEventListener('focusin', function () { start(250); });
+    card.addEventListener('focusout', stop);
+
+    var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+    if (mq('(hover: none)') && !mq('(prefers-reduced-motion: reduce)') && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (es[es.length - 1].isIntersecting) start(1300); else stop();
+      }, { threshold: 0.5 }).observe(card);
+    }
+  }
+
   // 8c. Floating section scroller — ↑/↓ glide slowly to the previous/next section
   function initSectionScroller() {
     var up = document.getElementById('sec-up');
@@ -1058,6 +1113,7 @@
     initVisitorCounter();
     initScrollCue();
     initSectionScroller();
+    initTemPreview();
     initContactForm();
     initMagneticButtons();
     initScrollProgress();
