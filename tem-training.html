@@ -20,9 +20,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site-bg.css?v=1">
   <style>
     :root {
-      --page: #f4f7fd; --card: #ffffff; --line: #dbe4f3; --soft: #ecf1fa; --grid: rgba(37,99,235,.055);
+      --page: #f4f7fd; --card: #ffffff; --line: #dbe4f3; --soft: #ecf1fa;
       --ink: #0f172a; --ink2: #334155; --ink3: #64748b; --blue: #2563eb; --blue-soft: #e3ecff; --ring: #d6deec;
       --display: 'Playfair Display', Georgia, serif;
       --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -31,16 +32,14 @@
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #0f1422; --card: #181f30; --line: #2b3650; --soft: #202940; --grid: rgba(148,178,255,.045);
+      --page: #0f1422; --card: #181f30; --line: #2b3650; --soft: #202940;
       --ink: #f1f5f9; --ink2: #c9d1e1; --ink3: #9aa6bd; --blue: #8fb3ff; --blue-soft: rgba(122,165,255,.13); --ring: #26324c;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 8px); }
+    html { background: var(--page); scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 8px); }
     html:has(dialog[open]) { overflow: hidden; }
     body {
-      margin: 0; font: 400 16px/1.7 var(--sans); color: var(--ink2); background-color: var(--page);
-      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 40px 40px;
+      margin: 0; font: 400 16px/1.7 var(--sans); color: var(--ink2);
     }
     a { color: var(--blue); }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
@@ -102,15 +101,6 @@
     h3 { margin: 40px 0 16px; font: 700 16.5px/1.4 var(--sans); color: var(--ink); }
     .lead { margin: 0 0 30px; max-width: 62ch; color: var(--ink3); }
 
-    /* what I did: a path of steps beside the photos */
-    .did { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 56px; align-items: center; }
-    .path { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-    .path li { counter-increment: s; position: relative; padding: 2px 0 30px 66px; }
-    .path li:last-child { padding-bottom: 0; }
-    .path li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--blue); background: var(--page); font: 700 19px/1 var(--display); font-variant-numeric: lining-nums; color: var(--blue); }
-    .path li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line); }
-    .path b { display: block; font-size: 17.5px; line-height: 1.4; color: var(--ink); }
-
     /* picture frames */
     figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
     .shot { position: relative; flex: none; display: block; overflow: hidden; border-radius: 14px; background: var(--soft); aspect-ratio: 1; cursor: zoom-in; }
@@ -122,17 +112,103 @@
     figcaption b { display: inline-flex; align-items: center; gap: 7px; margin-right: 8px; font: 600 13px/1.5 var(--mono); color: var(--blue); white-space: nowrap; }
     figcaption b::before { content: ""; width: 18px; height: 6px; border: 2px solid currentColor; border-top: 0; }
 
-    .prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .prep figure:first-child { grid-column: 1 / -1; }
-    .prep figure:first-child .shot { aspect-ratio: 2.1; }
-    .rig { display: grid; grid-template-columns: 1.06fr 1fr 1fr; gap: 20px; }
-    .rig figure:first-child { grid-row: span 2; }
-    .rig figure:first-child .shot { flex: 1; aspect-ratio: auto; min-height: 340px; }
-    .rig figure:not(:first-child) .shot { aspect-ratio: 4 / 3; }
-    .facts { margin: 0; padding: 22px 26px; display: grid; align-content: center; gap: 12px; border-radius: 14px; background: var(--blue-soft); }
-    .facts div { display: flex; justify-content: space-between; gap: 16px; }
-    .facts dt { color: var(--ink2); }
-    .facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; }
+    /* what I did: steps beside one animated lab scene, small photos under it */
+    .lab { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 20px 48px; align-items: center; }
+    .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .path li { position: relative; }
+    .path li:not(:last-child)::after { content: ""; position: absolute; left: 35px; top: 58px; bottom: -20px; width: 2px; background: var(--line); }
+    .step { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 18px; padding: 14px; text-align: left; cursor: pointer; border: 0; border-radius: 16px; background: transparent; font: 400 15.5px/1.6 var(--sans); color: var(--ink2); transition: background .3s ease; }
+    .step:hover { background: var(--soft); }
+    .step b { display: block; font-size: 17px; line-height: 1.4; color: var(--ink); }
+    .num { position: relative; z-index: 1; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--blue); background: var(--page); font: 700 19px/1 var(--display); font-variant-numeric: lining-nums; color: var(--blue); transition: background .3s ease, color .3s ease; }
+    .step[aria-pressed="true"] { background: var(--blue-soft); }
+    .step[aria-pressed="true"] .num { background: var(--blue); color: var(--page); }
+
+    .bench { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--card); --glass: #9db3d6; --liquid: #7dd3fc; --speck: #1e293b; --copper: #c2763f; --film: rgba(120,150,200,.22); --paper: #e9edf4; --metal: #64748b; }
+    [data-theme="dark"] .bench { --glass: #6d83ab; --liquid: #2f86b8; --speck: #e2e8f0; --copper: #d99058; --film: rgba(150,180,235,.2); --paper: #28334b; --metal: #8b9bb8; }
+    .bench svg.draw { display: block; width: 100%; height: auto; }
+    .draw text { font: 600 16px var(--sans); fill: var(--ink2); text-anchor: middle; }
+    .sc { opacity: 0; transition: opacity .5s ease; }
+    [data-step="1"] .sc1, [data-step="2"] .sc2, [data-step="3"] .sc3, [data-step="4"] .sc4 { opacity: 1; }
+    /* 1 ultrasonic waves break up the powder clump */
+    .p1 circle { transform: translate(var(--x), var(--y)); }
+    [data-step="1"] .p1 circle { animation: spread 5.5s cubic-bezier(.3,.6,.3,1) both; }
+    [data-step="1"] .p1 { animation: float 1.1s ease-in-out infinite alternate; }
+    [data-step="1"] .wave path { animation: ping 1.2s ease-in-out infinite; }
+    .wave path:nth-child(3n+2) { animation-delay: .18s !important; } .wave path:nth-child(3n+3) { animation-delay: .36s !important; }
+    @keyframes spread { 0%, 14% { transform: translate(calc(var(--x) * .34), calc(var(--y) * .14)); } 78%, 100% { transform: translate(var(--x), var(--y)); } }
+    @keyframes float { from { transform: translateY(-1.5px); } to { transform: translateY(2px); } }
+    @keyframes ping { 0%, 100% { opacity: .15; } 45% { opacity: 1; } }
+    /* the grid is shared by steps 2, 3 and 4 */
+    .tgrid { transform-origin: 280px 204px; transition: transform .9s cubic-bezier(.4,0,.2,1), opacity .5s ease; }
+    [data-step="1"] .tgrid { opacity: 0; transform: translateY(34px); }
+    [data-step="4"] .tgrid { transform: translate(-168px, -18px) scale(.62); }
+    /* 2 a drop falls and spreads */
+    .drop { opacity: 0; transform-origin: 280px 104px; }
+    [data-step="2"] .drop { animation: fall 5.5s both; }
+    .puddle { opacity: 0; transform-origin: 280px 200px; }
+    [data-step="2"] .puddle { opacity: 1; animation: splat 5.5s both; }
+    [data-step="2"] .specks { animation: land 5.5s both; }
+    @keyframes fall { 0%, 8% { transform: scale(0); opacity: 1; } 26%, 30% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.6,0,1,.7); } 44% { transform: translateY(80px) scale(1); opacity: 1; } 46%, 100% { transform: translateY(86px) scale(1.2, .3); opacity: 0; } }
+    @keyframes splat { 0%, 44% { transform: scale(0); opacity: 0; } 46% { transform: scale(.3, .8); opacity: 1; } 58% { transform: scale(1.12, .92); opacity: 1; } 68%, 100% { transform: scale(1); opacity: 1; } }
+    @keyframes land { 0%, 46% { opacity: 0; } 62%, 100% { opacity: 1; } }
+    /* 3 the liquid dries and the particles stay */
+    [data-step="3"] .puddle { animation: dry 5.5s both; }
+    @keyframes dry { 0%, 10% { transform: scale(1); opacity: 1; } 80% { transform: scale(.2); opacity: .6; } 92%, 100% { transform: scale(0); opacity: 0; } }
+    .vapour path { opacity: 0; }
+    [data-step="3"] .vapour path { animation: rise 2.1s ease-out 2; }
+    .vapour path:nth-child(2) { animation-delay: .45s !important; } .vapour path:nth-child(3) { animation-delay: .9s !important; } .vapour path:nth-child(4) { animation-delay: .25s !important; }
+    @keyframes rise { 0% { transform: translateY(14px); opacity: 0; } 35% { opacity: .9; } 100% { transform: translateY(-26px); opacity: 0; } }
+    /* 4 the beam goes through and the results appear */
+    .beam { transform-origin: 112px 34px; }
+    [data-step="4"] .beam { animation: shine .7s .8s ease-out both; }
+    @keyframes shine { from { transform: scaleY(0); opacity: 0; } }
+    .result { transform-box: fill-box; transform-origin: center; }
+    [data-step="4"] .result { animation: pop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+    [data-step="4"] .r1 { animation-delay: 1.4s; } [data-step="4"] .r2 { animation-delay: 2.1s; } [data-step="4"] .r3 { animation-delay: 2.8s; }
+    @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+    /* play bar and pause button, used by both animated boxes */
+    .play-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 4px; background: rgba(120,140,175,.22); }
+    .play-bar i { display: block; height: 100%; background: var(--blue); transform-origin: left; animation: fill var(--d, 5.5s) linear both; }
+    @keyframes fill { from { transform: scaleX(0); } }
+    .play-btn { position: absolute; top: 12px; right: 12px; z-index: 3; width: 38px; height: 38px; display: none; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink2); }
+    .js .play-btn { display: flex; }
+    .play-btn:hover { color: var(--blue); border-color: var(--blue); }
+    .play-btn svg { width: 16px; height: 16px; } .play-btn .go { display: none; } .paused .play-btn .go { display: block; } .paused .play-btn .hold { display: none; }
+    .paused *, .off * { animation-play-state: paused !important; }
+
+    .prep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .prep .shot { aspect-ratio: 3 / 2; border-radius: 12px; transition: box-shadow .35s ease; }
+    .prep figcaption { padding-top: 8px; font-size: 13.5px; line-height: 1.45; }
+    [data-step="2"] .prep figure:nth-child(1) .shot, [data-step="3"] .prep figure:nth-child(2) .shot, [data-step="4"] .prep figure:nth-child(3) .shot { box-shadow: 0 0 0 3px var(--page), 0 0 0 6px var(--blue); }
+
+    /* the microscope: one moving photo, small ones beside it */
+    .tour { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+    .view { position: relative; overflow: hidden; border-radius: 18px; background: #0b0f18; }
+    .js .view { aspect-ratio: 16 / 10; }
+    .js .view figure { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+    .js .view figure.on { opacity: 1; visibility: visible; transition: opacity .8s ease; }
+    .view .shot { border-radius: 0; }
+    .js .view .shot { position: absolute; inset: 0; aspect-ratio: auto; }
+    .view .shot img { transition: none; } .view .shot:hover img { transform: none; }
+    .view figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 44px 20px 18px; color: #fff; font-weight: 600; background: linear-gradient(transparent, rgba(6,10,20,.82)); pointer-events: none; }
+    .view .play-bar { background: rgba(255,255,255,.25); } .view .play-bar i { background: #8fb3ff; }
+    .view .on .shot img { animation: drift var(--d, 6s) ease-in-out both; }
+    .view .tall .shot img { height: 200%; transform: translateY(-22%); }
+    .view .on.tall .shot img { animation-name: tilt; }
+    @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.13) translate(-1.6%, -1.2%); } }
+    @keyframes tilt { from { transform: translateY(-3%); } to { transform: translateY(-44%); } }
+    .picks { display: grid; gap: 8px; }
+    .pick { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px; text-align: left; cursor: pointer; border: 0; border-radius: 14px; background: transparent; font: 400 14.5px/1.45 var(--sans); color: var(--ink3); transition: background .3s ease; }
+    .pick:hover { background: var(--soft); }
+    .pick[aria-pressed="true"] { background: var(--blue-soft); color: var(--ink2); }
+    .pick b { display: block; font-size: 16px; color: var(--ink); }
+    .pick img { width: 92px; height: 66px; object-fit: cover; border-radius: 9px; display: block; }
+    .facts { margin: 24px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+    .facts div { padding: 16px 22px; } .facts div + div { border-left: 1px solid var(--line); }
+    .facts dt { font-size: 14px; color: var(--ink3); }
+    .facts dd { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; color: var(--ink); }
 
     .hero5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
     .hero5 figure:first-child { grid-column: span 2; grid-row: span 2; }
@@ -171,9 +247,11 @@
     .lb-close { top: 10px; right: 14px; } .lb-prev { left: 12px; top: 50%; margin-top: -23px; } .lb-next { right: 12px; top: 50%; margin-top: -23px; }
 
     @media (max-width: 940px) {
-      .top .wrap, .did, .saed { grid-template-columns: 1fr; gap: 40px; }
+      .top .wrap, .saed { grid-template-columns: 1fr; gap: 40px; }
+      .lab, .tour { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .lab .side { order: -1; }
+      .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .top { padding: 34px 0 48px; }
-      .rig { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero5, .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero5 figure:first-child .shot { aspect-ratio: 1; }
       .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -188,20 +266,25 @@
     @media (max-width: 560px) {
       .wrap { padding: 0 20px; }
       section { padding: 46px 0 50px; }
-      .prep, .hero5, .three, .four, .rig { gap: 18px 14px; }
-      .rig figure:first-child { grid-column: 1 / -1; }
-      .rig .facts { grid-column: 1 / -1; }
-      .rig figure:nth-of-type(4) { grid-column: 1 / -1; }
+      .hero5, .three, .four { gap: 18px 14px; }
+      .prep { gap: 12px 10px; } .prep .shot { aspect-ratio: 1; } .prep figcaption { font-size: 13px; }
+      .draw text { font-size: 20px; }
+      .step { padding: 10px; gap: 14px; } .path li:not(:last-child)::after { left: 31px; }
+      .js .view { aspect-ratio: 4 / 3; }
+      .picks { grid-template-columns: minmax(0, 1fr); }
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts div { padding: 13px 18px; } .facts div:nth-child(3) { border-left: 0; } .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
       .stage { padding: 62px 8px 66px; }
       .lb-prev, .lb-next { top: auto; bottom: 10px; margin: 0; } .lb-prev { left: calc(50% - 56px); } .lb-next { right: calc(50% - 56px); }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .shot img, .back svg { transition: none; } .shot:hover img { transform: none; }
+      .lab *, .tour * { animation: none !important; transition: none !important; } .js .play-btn, .play-bar { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="site-bg" aria-hidden="true"><i></i><i></i></div>
   <div class="bar">
     <div class="wrap">
       <a class="back" href="index.html#tem-training">
@@ -241,21 +324,78 @@
     </header>
 
     <section id="did">
-      <div class="wrap did">
-        <div>
-          <h2>What I <em>did</em></h2>
-          <p class="lead">From dry powder to images and diffraction patterns.</p>
+      <div class="wrap">
+        <h2>What I <em>did</em></h2>
+        <p class="lead">From dry powder to images and diffraction patterns.</p>
+        <div class="lab off" id="lab" data-step="1">
           <ol class="path">
-            <li><b>Dispersed the powder</b>Powder samples were dispersed in acetone by ultrasonication.</li>
-            <li><b>Drop-cast on a grid</b>The suspension was drop-cast onto carbon-coated copper grids.</li>
-            <li><b>Dried the grid</b>The grids were dried before TEM observation.</li>
-            <li><b>Imaged and analyzed</b>Different powder samples were studied with bright-field imaging, HRTEM, SAED, and STEM-EDX.</li>
+            <li><button type="button" class="step" aria-pressed="true"><span class="num">1</span><span><b>Dispersed the powder</b>Powder samples were dispersed in acetone by ultrasonication.</span></button></li>
+            <li><button type="button" class="step" aria-pressed="false"><span class="num">2</span><span><b>Drop-cast on a grid</b>The suspension was drop-cast onto carbon-coated copper grids.</span></button></li>
+            <li><button type="button" class="step" aria-pressed="false"><span class="num">3</span><span><b>Dried the grid</b>The grids were dried before TEM observation.</span></button></li>
+            <li><button type="button" class="step" aria-pressed="false"><span class="num">4</span><span><b>Imaged and analyzed</b>Different powder samples were studied with bright-field imaging, HRTEM, SAED, and STEM-EDX.</span></button></li>
           </ol>
-        </div>
-        <div class="prep photo">
-          <figure><a class="shot" href="images/tem/full/prep-grids.jpg"><img src="images/tem/thumb/prep-grids.jpg" alt="Blue storage box of TEM grids labelled Formvar/Carbon 300 Mesh, Copper" loading="lazy" style="object-position:50% 48%"></a><figcaption>Formvar/carbon-coated copper grids, 300 mesh</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/prep-drying.jpg"><img src="images/tem/thumb/prep-drying.jpg" alt="Glass dish with three small round grids on filter paper, each marked with a sample code" loading="lazy"></a><figcaption>Grids drying on filter paper</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/prep-holder.jpg"><img src="images/tem/thumb/prep-holder.jpg" alt="Gold-coloured tip of a TEM sample holder with a round opening for the grid" loading="lazy"></a><figcaption>Sample holder tip, where the grid sits</figcaption></figure>
+          <div class="side">
+            <div class="bench">
+              <svg class="draw" viewBox="0 0 560 300" aria-hidden="true">
+                <defs>
+                  <clipPath id="mesh"><ellipse cx="280" cy="204" rx="96" ry="30"/></clipPath>
+                  <clipPath id="c1"><circle cx="240" cy="132" r="50"/></clipPath><clipPath id="c2"><circle cx="360" cy="132" r="50"/></clipPath><clipPath id="c3"><circle cx="480" cy="132" r="50"/></clipPath>
+                  <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".6" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+                </defs>
+
+                <!-- 3: filter paper under the grid -->
+                <g class="sc sc3"><ellipse cx="280" cy="216" rx="196" ry="60" fill="none" stroke="var(--glass)" stroke-width="3"/><ellipse cx="280" cy="214" rx="180" ry="52" fill="var(--paper)"/></g>
+
+                <!-- 4: electron beam -->
+                <g class="sc sc4">
+                  <path class="beam" fill="url(#ray)" opacity=".55" d="M107 34h10l14 152 28 86H65l28-86z"/>
+                  <path fill="var(--metal)" d="M94 10h36l-9 24h-18z"/><ellipse cx="112" cy="274" rx="60" ry="8" fill="var(--metal)"/>
+                </g>
+
+                <!-- shared TEM grid -->
+                <g class="tgrid">
+                  <ellipse cx="280" cy="204" rx="96" ry="30" fill="var(--film)"/>
+                  <g clip-path="url(#mesh)" stroke="var(--copper)" stroke-width="2.4"><path d="M200 170v70M216 170v70M232 170v70M248 170v70M264 170v70M280 170v70M296 170v70M312 170v70M328 170v70M344 170v70M360 170v70M180 180h200M180 188h200M180 196h200M180 204h200M180 212h200M180 220h200M180 228h200"/></g>
+                  <ellipse cx="280" cy="204" rx="96" ry="30" fill="none" stroke="var(--copper)" stroke-width="7"/>
+                  <ellipse class="puddle" cx="280" cy="200" rx="58" ry="15" fill="var(--liquid)" fill-opacity=".72"/>
+                  <g class="specks" fill="var(--speck)"><circle cx="240" cy="201" r="2.6"/><circle cx="251" cy="195" r="3.4"/><circle cx="257" cy="206" r="2.4"/><circle cx="266" cy="199" r="3"/><circle cx="273" cy="193" r="2.3"/><circle cx="276" cy="207" r="3.6"/><circle cx="286" cy="200" r="2.7"/><circle cx="292" cy="208" r="2.3"/><circle cx="297" cy="195" r="3.3"/><circle cx="306" cy="203" r="2.6"/><circle cx="314" cy="198" r="3"/><circle cx="321" cy="204" r="2.2"/></g>
+                </g>
+
+                <!-- 1: vial with ultrasonic waves -->
+                <g class="sc sc1">
+                  <path fill="var(--liquid)" fill-opacity=".45" d="M227 122q13-7 26 0t27 0 27 0 26 0v112a18 18 0 0 1-18 18h-70a18 18 0 0 1-18-18z"/>
+                  <path fill="none" stroke="var(--glass)" stroke-width="4" stroke-linejoin="round" d="M242 62v18q-15 6-15 20v134a18 18 0 0 0 18 18h70a18 18 0 0 0 18-18V100q0-14-15-20V62"/>
+                  <rect x="234" y="42" width="92" height="22" rx="7" fill="var(--metal)"/>
+                  <g class="p1" fill="var(--speck)"><circle cx="280" cy="234" r="5" style="--x:-36px;--y:-8px"/><circle cx="280" cy="234" r="4" style="--x:-18px;--y:-30px"/><circle cx="280" cy="234" r="5.5" style="--x:2px;--y:-12px"/><circle cx="280" cy="234" r="3.6" style="--x:22px;--y:-26px"/><circle cx="280" cy="234" r="4.6" style="--x:38px;--y:-6px"/><circle cx="280" cy="234" r="3.8" style="--x:-40px;--y:-46px"/><circle cx="280" cy="234" r="5" style="--x:-8px;--y:-54px"/><circle cx="280" cy="234" r="4.2" style="--x:40px;--y:-48px"/><circle cx="280" cy="234" r="3.4" style="--x:14px;--y:-70px"/><circle cx="280" cy="234" r="4.8" style="--x:-28px;--y:-76px"/><circle cx="280" cy="234" r="4" style="--x:32px;--y:-84px"/><circle cx="280" cy="234" r="3.6" style="--x:-4px;--y:-94px"/><circle cx="280" cy="234" r="3.2" style="--x:-38px;--y:-100px"/><circle cx="280" cy="234" r="3.4" style="--x:20px;--y:-46px"/></g>
+                  <g class="wave" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"><path d="M126 116q-24 54 0 108"/><path d="M158 130q-18 40 0 80"/><path d="M190 144q-12 26 0 52"/><path d="M434 116q24 54 0 108"/><path d="M402 130q18 40 0 80"/><path d="M370 144q12 26 0 52"/></g>
+                </g>
+
+                <!-- 2: pipette and drop -->
+                <g class="sc sc2">
+                  <path fill="var(--liquid)" fill-opacity=".6" d="M266 36h28v24l-8 34h-12l-8-34z"/>
+                  <path fill="none" stroke="var(--glass)" stroke-width="4" stroke-linejoin="round" d="M264 0v60l9 36h14l9-36V0"/>
+                  <path class="drop" fill="var(--liquid)" d="M280 98c7 11 11 17 11 23a11 11 0 0 1-22 0c0-6 4-12 11-23z"/>
+                </g>
+
+                <!-- 3: vapour -->
+                <g class="sc sc3 vapour" fill="none" stroke="var(--liquid)" stroke-width="4" stroke-linecap="round"><path d="M246 160q-9-13 0-26t0-26"/><path d="M270 154q-9-13 0-26t0-26"/><path d="M294 158q-9-13 0-26t0-26"/><path d="M318 162q-9-13 0-26t0-26"/></g>
+
+                <!-- 4: real results -->
+                <g class="sc sc4">
+                  <g class="result r1"><image href="images/tem/thumb/bf-04-100nm.jpg" x="190" y="82" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#c1)"/><circle cx="240" cy="132" r="51" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="240" y="212">Bright-field</text></g>
+                  <g class="result r2"><image href="images/tem/thumb/hr-04-2nm.jpg" x="310" y="82" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#c2)"/><circle cx="360" cy="132" r="51" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="360" y="212">HRTEM</text></g>
+                  <g class="result r3"><image href="images/tem/thumb/saed-01.jpg" x="430" y="82" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#c3)"/><circle cx="480" cy="132" r="51" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="480" y="212">SAED</text></g>
+                </g>
+              </svg>
+              <button type="button" class="play-btn" aria-label="Pause animation"><svg class="hold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><svg class="go" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></button>
+              <div class="play-bar" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="prep photo">
+              <figure><a class="shot" href="images/tem/full/prep-grids.jpg"><img src="images/tem/thumb/prep-grids.jpg" alt="Blue storage box of TEM grids labelled Formvar/Carbon 300 Mesh, Copper" loading="lazy" style="object-position:50% 62%"></a><figcaption>Formvar/carbon-coated copper grids, 300 mesh</figcaption></figure>
+              <figure><a class="shot" href="images/tem/full/prep-drying.jpg"><img src="images/tem/thumb/prep-drying.jpg" alt="Glass dish with three small round grids on filter paper, each marked with a sample code" loading="lazy" style="object-position:50% 72%"></a><figcaption>Grids drying on filter paper</figcaption></figure>
+              <figure><a class="shot" href="images/tem/full/prep-holder.jpg"><img src="images/tem/thumb/prep-holder.jpg" alt="Gold-coloured tip of a TEM sample holder with a round opening for the grid" loading="lazy" style="object-position:50% 78%"></a><figcaption>Sample holder tip, where the grid sits</figcaption></figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -264,18 +404,28 @@
       <div class="wrap">
         <h2>The <em>microscope</em></h2>
         <p class="lead">The instrument, its control panels and the software used to find, focus and record each area.</p>
-        <div class="rig photo">
-          <figure><a class="shot" href="images/tem/full/setup-column.jpg?v=2"><img src="images/tem/full/setup-column.jpg?v=2" alt="Open microscope enclosure showing the TEM column and a white liquid-nitrogen dewar" loading="lazy"></a><figcaption>Microscope column and liquid-nitrogen dewar</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-controls.jpg?v=2"><img src="images/tem/thumb/setup-controls.jpg?v=2" alt="Left and right TEM control panels with knobs for intensity, magnification and focus" loading="lazy"></a><figcaption>Control panels: intensity, stigmator, magnification and focus</figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-interface.jpg?v=2"><img src="images/tem/thumb/setup-interface.jpg?v=2" alt="TEM user interface in bright-field mode at 4300 times magnification and 200 kilovolts" loading="lazy"></a><figcaption>TEM user interface in bright-field mode, <span style="white-space:nowrap">SA 4300×</span></figcaption></figure>
-          <figure><a class="shot" href="images/tem/full/setup-velox.jpg?v=2"><img src="images/tem/thumb/setup-velox.jpg?v=2" alt="Velox software on a monitor showing a particle cluster being recorded" loading="lazy"></a><figcaption>Recording a particle cluster in Velox at <span style="white-space:nowrap">22.5 k×</span></figcaption></figure>
-          <dl class="facts">
-            <div><dt>Microscope</dt><dd>Talos TEM</dd></div>
-            <div><dt>High tension</dt><dd>200 kV</dd></div>
-            <div><dt>Camera</dt><dd>Ceta</dd></div>
-            <div><dt>Software</dt><dd>Velox</dd></div>
-          </dl>
+        <div class="tour photo off" id="tour">
+          <div class="view">
+            <figure class="tall on"><a class="shot" href="images/tem/full/setup-column.jpg?v=2"><img src="images/tem/full/setup-column.jpg?v=2" alt="Open microscope enclosure showing the TEM column and a white liquid-nitrogen dewar" loading="lazy"></a><figcaption>Microscope column and liquid-nitrogen dewar</figcaption></figure>
+            <figure><a class="shot" href="images/tem/full/setup-controls.jpg?v=2"><img src="images/tem/full/setup-controls.jpg?v=2" alt="Left and right TEM control panels with knobs for intensity, magnification and focus" loading="lazy"></a><figcaption>Control panels: intensity, stigmator, magnification and focus</figcaption></figure>
+            <figure><a class="shot" href="images/tem/full/setup-interface.jpg?v=2"><img src="images/tem/full/setup-interface.jpg?v=2" alt="TEM user interface in bright-field mode at 4300 times magnification and 200 kilovolts" loading="lazy"></a><figcaption>TEM user interface in bright-field mode, <span style="white-space:nowrap">SA 4300×</span></figcaption></figure>
+            <figure><a class="shot" href="images/tem/full/setup-velox.jpg?v=2"><img src="images/tem/full/setup-velox.jpg?v=2" alt="Velox software on a monitor showing a particle cluster being recorded" loading="lazy"></a><figcaption>Recording a particle cluster in Velox at <span style="white-space:nowrap">22.5 k×</span></figcaption></figure>
+            <button type="button" class="play-btn" aria-label="Pause animation"><svg class="hold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><svg class="go" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></button>
+            <div class="play-bar" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="picks" role="group" aria-label="Choose a photo">
+            <button type="button" class="pick" aria-pressed="true"><img src="images/tem/thumb/setup-column.jpg?v=2" alt="" loading="lazy"><span><b>Column</b>With the liquid-nitrogen dewar</span></button>
+            <button type="button" class="pick" aria-pressed="false"><img src="images/tem/thumb/setup-controls.jpg?v=2" alt="" loading="lazy"><span><b>Control panels</b>Intensity, magnification, focus</span></button>
+            <button type="button" class="pick" aria-pressed="false"><img src="images/tem/thumb/setup-interface.jpg?v=2" alt="" loading="lazy"><span><b>User interface</b>Bright-field mode</span></button>
+            <button type="button" class="pick" aria-pressed="false"><img src="images/tem/thumb/setup-velox.jpg?v=2" alt="" loading="lazy"><span><b>Velox</b>Recording a particle cluster</span></button>
+          </div>
         </div>
+        <dl class="facts">
+          <div><dt>Microscope</dt><dd>Talos TEM</dd></div>
+          <div><dt>High tension</dt><dd>200 kV</dd></div>
+          <div><dt>Camera</dt><dd>Ceta</dd></div>
+          <div><dt>Software</dt><dd>Velox</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -439,6 +589,33 @@
         var ready = layers.slice(1, 4).map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; });
         Promise.all(ready).then(function () { setTimeout(function () { if (v === 0 && !anim) glide(3, 6000); }, 500); });
       }
+
+      /* ── Self-playing boxes (lab steps, microscope photos) ──
+         The play bar is a CSS animation; when it is full, the next item is shown.
+         Everything inside rests while the box is off screen or paused. */
+      function player(id, buttons, secs, show) {
+        var el = document.getElementById(id), bar = el.querySelector('.play-bar i'), btn = el.querySelector('.play-btn'), now = 0;
+        var picks = Array.prototype.slice.call(el.querySelectorAll(buttons));
+        function pause(p) { el.classList.toggle('paused', p); btn.setAttribute('aria-label', p ? 'Play animation' : 'Pause animation'); }
+        function go(n) {
+          now = n % picks.length;
+          el.style.setProperty('--d', secs[now] + 's');
+          picks.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === now)); });
+          show(el, now);
+          bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+        }
+        bar.addEventListener('animationend', function () { go(now + 1); });
+        btn.addEventListener('click', function () { pause(!el.classList.contains('paused')); });
+        picks.forEach(function (b, i) { b.addEventListener('click', function () { pause(false); go(i); }); });
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (es) { el.classList.toggle('off', !es[es.length - 1].isIntersecting); }, { threshold: 0.2 }).observe(el);
+        } else el.classList.remove('off');
+        go(0);
+      }
+      player('lab', '.step', [6, 6, 6, 7.5], function (el, n) { el.setAttribute('data-step', n + 1); });
+      player('tour', '.pick', [8, 6, 6, 6], function (el, n) {
+        Array.prototype.forEach.call(el.querySelectorAll('.view figure'), function (f, i) { f.classList.toggle('on', i === n); });
+      });
 
       // highlight the section being read
       var links = Array.prototype.slice.call(document.querySelectorAll('.jump a'));
