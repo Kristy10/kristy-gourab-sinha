@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="site-bg.css?v=1">
+  <link rel="stylesheet" href="site-bg.css?v=2">
   <style>
 
 :root {
@@ -1491,13 +1491,13 @@ html[data-theme="dark"], [data-theme="dark"] body { background: var(--off); colo
 
 /* ══════════════════════════════════════════════════════════
    PAGE BACKGROUNDS
-   Day:   soft blue-white #f4f7fd
+   Day:   white #ffffff
    Night: deep ink blue #0f1422
-   Dot lattice and diffraction rings on top: site-bg.css
+   Colour and fine square grid: site-bg.css
    Cards sit on top as clearly bordered boxes.
    ══════════════════════════════════════════════════════════ */
 html[data-theme="light"] {
-  --off:  #f4f7fd;  --white: #ffffff;  --off2: #ecf1fa;  --off3: #dbe4f3;
+  --off:  #f7f9fd;  --white: #ffffff;  --off2: #ecf1fa;  --off3: #dbe4f3;
   --shadow-sm: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.05);
   --shadow:    0 4px 14px rgba(15,23,42,.07), 0 1px 3px rgba(15,23,42,.05);
 }
@@ -1505,9 +1505,6 @@ html[data-theme="dark"] {
   --off:  #0f1422;  --white: #181f30;  --off2: #202940;  --off3: #2b3650;
   --blue-light: #1c2b52;
 }
-html[data-theme="light"] { background: #f4f7fd; }
-html[data-theme="dark"] { background: #0f1422; }
-html[data-theme] body { background: transparent; } /* pattern: site-bg.css */
 html[data-theme] #hero,
 html[data-theme] .section-alt { background: transparent; border-top: 0; border-bottom: 0; }
 #hero .hero-bg, #hero .hero-grid-bg { display: none; }
@@ -1897,7 +1894,6 @@ html[data-theme="dark"] .bio-facts { background: #181f30; border-color: #2b3650;
   </style>
 </head>
 <body>
-  <div class="site-bg" aria-hidden="true"><i></i><i></i></div>
   <!-- Scroll Progress -->
   <div id="scroll-progress" aria-hidden="true"></div>
 
