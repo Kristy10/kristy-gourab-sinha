@@ -808,7 +808,7 @@
       ['saed-01', 'SAED pattern'],
       ['setup-controls', 'Control panels']
     ];
-    var url = function (i) { return 'images/tem/thumb/' + shots[i][0] + '.jpg'; };
+    var url = function (i) { return 'images/tem/thumb/' + shots[i][0] + '.jpg?v=2'; };
     var at = 0, front = 0, timer = 0, running = false, run = 0;
 
     function next() {
